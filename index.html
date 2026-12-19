@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>Informe de Pases e Instituciones</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--tx:#0f172a;--mut:#5b6677;--ac:#0f766e;--acx:#fff;--bd:#d6dde6;--soft:#e8f3f1;--warn:#b45309;--bad:#b91c1c}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#131c2e;--tx:#e6ebf2;--mut:#93a0b4;--ac:#2dd4bf;--acx:#06201d;--bd:#26324a;--soft:#12302e;--warn:#fbbf24;--bad:#f87171}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:0 16px 84px}
+header{padding:16px 0 8px}
+h1{font-size:1.25rem;margin:0}
+h2{font-size:1.1rem;margin:0 0 .5rem}
+h3{font-size:1rem;margin:.9rem 0 .4rem}
+.sub{color:var(--mut);font-size:.85rem;margin:2px 0 0}
+.screen{display:none;max-width:900px;margin:0 auto}
+.screen.on{display:block}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:12px 0}
+label{display:block;font-size:.8rem;color:var(--mut);margin:10px 0 4px}
+select,input[type=text],input[type=number],textarea{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+textarea{min-height:70px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{font:inherit;font-weight:600;border:0;border-radius:12px;padding:12px 14px;background:var(--ac);color:var(--acx);cursor:pointer;min-height:44px}
+.btn.sec{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+.btn.bad{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+.btn.sm{padding:6px 10px;min-height:34px;font-size:.85rem}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.actions .btn{flex:1}
+.seg{display:flex;border:1px solid var(--ac);border-radius:12px;overflow:hidden}
+.seg button{flex:1;font:inherit;padding:10px;border:0;background:transparent;color:var(--ac);font-weight:600}
+.seg button.on{background:var(--ac);color:var(--acx)}
+.mut{color:var(--mut);font-size:.85rem}
+.warn{color:var(--warn)}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--bd)}
+.kv:last-child{border:0}
+.kv b{font-variant-numeric:tabular-nums}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tabs button{flex:1;font:inherit;font-size:.78rem;border:0;background:transparent;color:var(--mut);padding:10px 2px;min-height:56px}
+.tabs button.on{color:var(--ac);font-weight:700}
+.tabs button span{display:block;font-size:1.25rem;line-height:1.1}
+table.rep{border-collapse:collapse;width:100%;font-size:.85rem;font-variant-numeric:tabular-nums}
+table.rep th,table.rep td{border:1px solid var(--bd);padding:5px 7px;text-align:right}
+table.rep th:first-child,table.rep td:first-child{text-align:left}
+table.rep th{background:var(--soft)}
+table.rep tr.sub td{font-weight:700;background:var(--soft)}
+table.rep tr.tot td{font-weight:800;border-top:2px solid var(--ac)}
+.scroll{overflow-x:auto}
+.bar{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:.85rem}
+.bar .n{width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .b{flex:1;background:var(--soft);border-radius:6px;height:16px;position:relative}
+.bar .b i{display:block;height:100%;background:var(--ac);border-radius:6px}
+.bar .v{width:48px;text-align:right;font-variant-numeric:tabular-nums}
+.item{padding:10px 0;border-bottom:1px solid var(--bd);display:flex;gap:10px;align-items:center;justify-content:space-between}
+.item:last-child{border:0}
+.pill{font-size:.72rem;border:1px solid var(--bd);border-radius:99px;padding:1px 8px;color:var(--mut);white-space:nowrap}
+.pill.x{color:var(--bad);border-color:var(--bad)}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:10}
+#ov.on{display:flex}
+#ov .box{background:var(--card);width:100%;max-width:700px;max-height:90vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px}
+#toast{position:fixed;left:16px;right:16px;bottom:80px;background:var(--tx);color:var(--bg);padding:10px 14px;border-radius:10px;display:none;z-index:20;text-align:center}
+.rep h2{font-size:1.15rem}
+@media print{
+  header,.tabs,.noprint,#ov,#toast{display:none!important}
+  body{background:#fff;color:#000;padding:0}
+  .screen{display:none!important}
+  #t-inf{display:block!important}
+  .card{border:0;padding:0;margin:0}
+  table.rep th,table.rep td{border:1px solid #888;color:#000}
+  table.rep th,table.rep tr.sub td{background:#eee}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Informe de Pases e Instituciones</h1>
+  <p class="sub">Sección Discapacidad · todo se guarda en este teléfono</p>
+</header>
+
+<section id="t-inf" class="screen on">
+  <div class="card noprint" id="filtros"></div>
+  <div class="card noprint" id="manual"></div>
+  <div class="card noprint">
+    <label for="nota" style="margin-top:0">Observaciones del informe (opcional)</label>
+    <textarea id="nota" placeholder="Ej: se entregaron pases hasta septiembre…"></textarea>
+    <div class="actions" style="margin-top:10px">
+      <button class="btn" id="bWord">Descargar Word</button>
+      <button class="btn sec" id="bPdf">PDF / Imprimir</button>
+    </div>
+    <p class="mut">PDF: en la pantalla de impresión elegí "Guardar como PDF".</p>
+  </div>
+  <div id="reporte" class="card rep"></div>
+</section>
+
+<section id="t-est" class="screen"></section>
+<section id="t-nom" class="screen"></section>
+
+<section id="t-car" class="screen">
+  <div class="card">
+    <h2>Cargar el Excel</h2>
+    <p class="mut">Elegí el archivo DESGLOSE (.xlsm o .xlsx). Se lee una sola vez y queda guardado en el teléfono. No se guardan DNI ni nombres de personas, solo fechas, tipo de trámite e institución.</p>
+    <input type="file" id="file" accept=".xlsx,.xlsm,.xls" style="display:none">
+    <button class="btn" id="bFile" style="width:100%">Elegir archivo Excel</button>
+    <p id="estado" class="mut"></p>
+  </div>
+  <div class="card" id="resumen"></div>
+  <div class="card">
+    <h3 style="margin-top:0">Datos guardados</h3>
+    <p class="mut">Cuando actualices el Excel, volvé a cargarlo: reemplaza los datos pero conserva tus nombres corregidos y los pases cargados a mano.</p>
+    <button class="btn bad sm" id="bBorrar">Borrar todo lo guardado</button>
+  </div>
+</section>
+
+<nav class="tabs">
+  <button data-t="inf" class="on"><span>📄</span>Informe</button>
+  <button data-t="est"><span>📊</span>Estadísticas</button>
+  <button data-t="nom"><span>🏷️</span>Nombres</button>
+  <button data-t="car"><span>📥</span>Cargar</button>
+</nav>
+
+<div id="ov"><div class="box" id="ovbox"></div></div>
+<div id="toast"></div>
+
+<script src="xlsx.full.min.js"></script>
+<script>
+(()=>{
+'use strict';
+const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const KEY='informe_pases_v1';
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>Number(n).toLocaleString('es-AR');
+const THIS_Y=new Date().getFullYear();
+const MIN_Y=2015;
+
+/* ---------- almacenamiento local ---------- */
+const blank=()=>({v:1,meta:null,names:[],tipos:[],recs:[],gen:{},venc:{},ov:{},gcfg:{},manual:{},ui:{},nota:''});
+let DB=(()=>{try{const t=localStorage.getItem(KEY);if(t)return Object.assign(blank(),JSON.parse(t));}catch(e){}return blank();})();
+let warned=false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){if(!warned){warned=true;toast('No se pudo guardar en el teléfono. Los datos duran solo mientras la app esté abierta.');}}}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3500);}
+
+/* ---------- normalización de nombres ---------- */
+const norm=s=>String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+
+function tipoNorm(v){
+  let t=norm(v);
+  if(!t)return 'SIN DATO';
+  if(t==='INICO'||t==='INCIO')t='INICIO';
+  if(t==='SIN SISTEMA'||t==='S SISTEMA')t='S/SISTEMA';
+  if(t==='C OBLEA')t='C/OBLEA';
+  if(t==='C DENUNCIA')t='C/DENUNCIA';
+  if(t==='N CARGO')t='N/CARGO';
+  return t;
+}
+
+const EXC=[/^PEDIDOS? /,/^PEDIDO$/,/MULTIPLES PASES/,/ENTREGAD|ENTREGO/,/EN EL DIA/,/^SE RECIBIO/,/^VERIFICAR/,/^CORREGIR/,/EXISTE EL MISMO/,/^SIN VENCIMIENTO/,/^YA TENIA/,/SALIO DEL SISTEMA/,/PASE REALIZADO/,/BENEFICIARIO PROBLEMATICO/,/DOBLE PRESENTACION/,/^(PASANTE|SRA ELVIRA|GRACIELA|MARCELA TORASSO|DAURIA|LOS SOSA|CASTILLO POLICIA VIAL|ELY MINISTERIO|CONTADOR GOMEZ|CONSULTAR)$/];
+const ALIAS=[
+  [/(CONSEJO|CONS|CON) DEL[A-Z]*.*FAMAILLA/,'CONSEJO DELIBERANTE FAMAILLA'],
+  [/CONSEJO.*DELIB.*CAPITAL/,'CONSEJO DELIBERANTE CAPITAL'],
+  [/^CONSEJO( DELIB)?$/,'CONSEJO DELIBERANTE (SIN ESPECIFICAR)'],
+  [/ASOC.*PREV.*FAMAILLA/,'ASOC PREV FAMAILLA'],
+  [/COORD.*DISC.*FAMAILLA/,'COORD DISCAPACIDAD FAMAILLA'],
+  [/DANDO AMOR/,'FUND DANDO AMOR'],
+  [/^FAMAILLA|^(MUN|MUNICIPIO) (DE )?FAMAILLA/,'FAMAILLA','Municipio'],
+  [/LEG[A-Z]* .*(GERONIMO|VARGAS|VAGAS)|^GERONIMO/,'LEGISLATURA GERONIMO VARGAS AIGNASSE'],
+  [/LEG[A-Z]* .*FUNES/,'LEGISLATURA CARLOS FUNES'],
+  [/UPCN|UCPN/,'UPCN DISCAPACIDAD'],
+  [/CUCAI/,'CUCAITUC'],
+  [/^OF[A-Z]* (DE )?DISC[A-Z]* ?.*MONTEROS|REGINO/,'OFICINA DISCAPACIDAD MONTEROS'],
+  [/^B ?R ?S$/,'BRS'],
+  [/NEFRA|FRESENIUS/,'NEFRA - FRESENIUS'],
+  [/SULKY|SULY/,'FUND EL SULKY'],
+  [/RUGGERI/,'ESC ESP ELSA RUGGERI'],
+  [/LAMADRID|LA MADRID/,'ESC ESP LAMADRID'],
+  [/ROSARIO/,'ESC NTRA SRA DEL ROSARIO'],
+  [/CENTRO (DE |D )?DIA|^C (DEL |DE )?DIA/,'CENTRO DE DIA DEL ESTE'],
+  [/HOSPITAL.*OBARRIO/,'HOSPITAL OBARRIO'],
+  [/HOSPITAL.*CARMEN|CARMEN SIMOCA/,'HOSPITAL DEL CARMEN'],
+  [/HOSPITAL VIRTUAL/,'HOSPITAL VIRTUAL'],
+  [/CAPACIDADES? INCLUIDAS|CAP INC/,'FUND CAPACIDADES INCLUIDAS'],
+  [/COMUNITARIA S/,'FUND COMUNITARIA SARGENTO MOYA'],
+  [/HILO DE ESPERANZA/,'FUND HILO DE ESPERANZA'],
+  [/^EQUIPO INT/,'EQUIPO ITINERANTE'],
+  [/HOGAR SAN BENITO/,'HOGAR SAN BENITO'],
+  [/CON[CS]EJAL BONN/,'CONCEJAL BONNY'],
+  [/^MINISTERIO/,'MINISTERIO'],
+  [/CONCEPCION/,'CONCEPCION','Municipio']
+];
+const PLACE=[
+  [/^(STA|SANTA) ANA$/,'SANTA ANA'],[/^LEON RO/,'LEON ROUGES'],[/QUINTEROS/,'VILLA QUINTEROS'],
+  [/^(V|VILLA) BELGRANO$/,'VILLA BELGRANO'],[/^(EST|ESTAC|ESTACION) ARAOZ$/,'ESTACION ARAOZ'],
+  [/POLEAR|POELAR/,'EL POLEAR'],[/NARANJ/,'EL NARANJO Y EL SUNCHAL'],
+  [/^(STA|SANTA) CRUZ|^LAS TUNAS$/,'SANTA CRUZ Y LA TUNA'],[/^GASTONA/,'GASTONA Y BELICHE'],
+  [/MALDONADO/,'SOLDADO MALDONADO'],[/^ALDERETES?$/,'ALDERETES'],[/^GORE?TTI?$/,'GORETTI'],
+  [/^LOMAS (DE )?TAFI$/,'LOMAS DE TAFI'],[/^BANDA (DEL|DE) RIO SALI$/,'BANDA DEL RIO SALI']
+];
+const MUNIS=new Set(['AGUILARES','ALBERDI','ALDERETES','BANDA DEL RIO SALI','BURRUYACU','CAPITAL','CONCEPCION','FAMAILLA','LA FLORIDA','LULES','MONTEROS','SIMOCA','TAFI VIEJO','TAFI DEL VALLE','TRANCAS','LOMAS DE TAFI','LAS TALITAS','YERBA BUENA']);
+const COMUNAS=new Set(['ACHERAL','ALPACHIRI','ALAPA','AMAICHA','ALTO VERDE','AMBERES','CHOROMORO','CIUDACITA','DELFIN GALLO','EL CADILLAL','EL CHANAR','EL NARANJO Y EL SUNCHAL','EL POLEAR','EL SACRIFICIO','ESTACION ARAOZ','GASTONA Y BELICHE','GORETTI','LEON ROUGES','LOS NOGALES','LOS PUESTOS','LOS RALOS','MONTEBELLO','PAMPA MAYO','RANCHILLOS','SAN IGNACIO','SAN PABLO','SANTA ANA','SANTA CRUZ Y LA TUNA','SOLDADO MALDONADO','VILLA BELGRANO','VILLA QUINTEROS','YANIMA','EL BRACHO','EL CORRALITO']);
+function tipoDe(g,pre){if(MUNIS.has(g))return 'Municipio';if(pre)return pre;if(COMUNAS.has(g))return 'Comuna';return 'Institución';}
+function auto(n){
+  if(EXC.some(r=>r.test(n)))return {g:n,x:true,t:'Institución'};
+  let pre=null,rest=n;
+  const m=n.match(/^(MUNICIPIO|MUNIPIO|MUN|COMUNIDAD|COMUNA|COMU|COM)( DE)? (.+)$/);
+  if(m){pre=/^MUN/.test(m[1])?'Municipio':'Comuna';rest=m[3];}
+  for(const a of ALIAS)if(a[0].test(n))return {g:a[1],x:false,t:a[2]||tipoDe(a[1],pre)};
+  for(const p of PLACE)if(p[0].test(rest))return {g:p[1],x:false,t:tipoDe(p[1],pre)};
+  return {g:rest,x:false,t:tipoDe(rest,pre)};
+}
+
+/* ---------- grupos (municipio / institución) ---------- */
+let GR={},NG=[];
+function buildGroups(){
+  GR={};NG=[];
+  const cnt=new Array(DB.names.length).fill(0);
+  for(const r of DB.recs)cnt[r[2]]++;
+  DB.names.forEach((raw,i)=>{
+    const n=norm(raw),a=auto(n),ov=DB.ov[n];
+    const g=(ov&&ov.g)?ov.g:a.g;
+    NG[i]=g;
+    const o=GR[g]||(GR[g]={name:g,count:0,vars:[],tt:{},ax:[]});
+    o.count+=cnt[i];
+    o.vars.push({i,raw,n,c:cnt[i]});
+    o.tt[a.t]=(o.tt[a.t]||0)+cnt[i]+0.001;
+    o.ax.push(a.x);
+  });
+  for(const g in GR){
+    const o=GR[g],cf=DB.gcfg[g]||{};
+    o.t=cf.t||Object.entries(o.tt).sort((a,b)=>b[1]-a[1])[0][0];
+    o.x=cf.x!==undefined?cf.x:o.ax.every(Boolean);
+  }
+}
+const TIPOS_G=['Municipio','Comuna','Institución'];
+
+/* ---------- estado de pantalla ---------- */
+const U=DB.ui;
+const ym2y=ym=>Math.floor(ym/12), ym2m=ym=>ym%12;
+function selRecs(){
+  return DB.recs.filter(r=>{
+    const g=NG[r[2]],o=GR[g];
+    if(!o||o.x)return false;
+    if(U.tipo&&U.tipo!=='*'&&o.t!==U.tipo)return false;
+    if(U.ent&&U.ent!=='*'&&g!==U.ent)return false;
+    return true;
+  });
+}
+function genList(){const out=[];for(const k in DB.gen)for(const t in DB.gen[k])out.push([+k,+t,DB.gen[k][t]]);return out;}
+function bounds(){
+  let lo=Infinity,hi=-Infinity;
+  if(U.vista==='gen'){for(const k in DB.gen){lo=Math.min(lo,+k);hi=Math.max(hi,+k);}}
+  else for(const r of selRecs()){lo=Math.min(lo,r[0]);hi=Math.max(hi,r[0]);}
+  return isFinite(lo)?{lo,hi}:null;
+}
+function startYm(b){
+  // Primer mes con presentaciones. En totales se ignoran años con muy pocos registros sueltos (fechas mal cargadas).
+  const cnt={},mn={};
+  const put=(ym,n)=>{const y=ym2y(ym);cnt[y]=(cnt[y]||0)+n;mn[y]=Math.min(mn[y]==null?Infinity:mn[y],ym);};
+  if(U.vista==='gen'){for(const x of genList())put(x[0],x[2]);}else for(const x of selRecs())put(x[0],1);
+  const thr=(U.vista==='gen'||U.ent==='*')?20:1;
+  const ok=Object.keys(cnt).filter(y=>cnt[y]>=thr).map(y=>mn[y]);
+  return ok.length?Math.min(...ok):b.lo;
+}
+function ensureUI(){
+  if(!U.vista)U.vista='inst';
+  if(!U.tipo)U.tipo='*';
+  if(!U.ent)U.ent='*';
+  if(U.ent!=='*'&&(!GR[U.ent]||GR[U.ent].x))U.ent='*';
+  const b=bounds();
+  if(b){
+    const ok=U.y1!=null&&U.y1>=ym2y(b.lo)-0&&U.y2<=ym2y(b.hi)&&U.y1<=U.y2;
+    if(!ok){const st=startYm(b);U.y1=ym2y(st);U.m1=ym2m(st);U.y2=ym2y(b.hi);U.m2=ym2m(b.hi);}
+  }
+}
+function range(){
+  let a=U.y1*12+U.m1,b=U.y2*12+U.m2;
+  if(a>b)[a,b]=[b,a];
+  return {a,b,y1:ym2y(a),m1:ym2m(a),y2:ym2y(b),m2:ym2m(b)};
+}
+function entLabel(){
+  if(U.vista==='gen')return 'General (todos los trámites)';
+  if(U.ent!=='*')return U.ent;
+  const t=U.tipo;
+  return t==='*'?'Todos los municipios, comunas e instituciones':'Todos: '+({Municipio:'municipios',Comuna:'comunas','Institución':'instituciones'}[t]);
+}
+
+/* ---------- pestaña Informe: filtros ---------- */
+function opts(arr,sel){return arr.map(([v,l])=>`<option value="${esc(v)}"${String(v)===String(sel)?' selected':''}>${esc(l)}</option>`).join('');}
+function renderFiltros(){
+  const c=$('#filtros');
+  if(!DB.recs.length){c.innerHTML='<h2>Sin datos todavía</h2><p class="mut">Andá a la pestaña <b>Cargar</b> y elegí tu Excel DESGLOSE.</p>';$('#manual').style.display='none';return;}
+  $('#manual').style.display='';
+  ensureUI();
+  const b=bounds();
+  let h=`<div class="seg"><button data-vista="inst" class="${U.vista==='inst'?'on':''}">Municipio / Institución</button><button data-vista="gen" class="${U.vista==='gen'?'on':''}">General</button></div>`;
+  if(U.vista==='inst'){
+    const tp=[['*','Todos los tipos'],...TIPOS_G.map(t=>[t,t==='Institución'?'Instituciones':t+'s'])];
+    h+=`<label>Tipo</label><select data-k="tipo">${opts(tp,U.tipo)}</select>`;
+    const ents=Object.values(GR).filter(o=>!o.x&&o.count>0&&(U.tipo==='*'||o.t===U.tipo)).sort((a,b)=>b.count-a.count);
+    h+=`<label>Municipio o institución</label><select data-k="ent">${opts([['*','Todos (suma)'],...ents.map(o=>[o.name,`${o.name} · ${o.t} (${fmt(o.count)})`])],U.ent)}</select>`;
+  }else h+='<p class="mut">Cuenta todos los trámites del archivo, incluidos los personales sin institución.</p>';
+  if(b){
+    const ys=[];for(let y=ym2y(b.lo);y<=ym2y(b.hi);y++)ys.push([y,y]);
+    const ms=MESES.map((m,i)=>[i,m]);
+    const r=range();
+    h+=`<div class="row"><div><label>Desde</label><select data-k="m1">${opts(ms,r.m1)}</select></div><div><label>Año</label><select data-k="y1">${opts(ys,r.y1)}</select></div></div>`;
+    h+=`<div class="row"><div><label>Hasta</label><select data-k="m2">${opts(ms,r.m2)}</select></div><div><label>Año</label><select data-k="y2">${opts(ys,r.y2)}</select></div></div>`;
+    h+=`<button class="btn sec" data-all="1" style="width:100%;margin-top:12px">Todo el período (desde la primera presentación)</button>`;
+  }else h+='<p class="warn">No hay trámites para esta selección.</p>';
+  c.innerHTML=h;
+}
+$('#filtros').addEventListener('click',e=>{
+  const v=e.target.closest('[data-vista]');
+  if(v){U.vista=v.dataset.vista;U.y1=null;save();renderInforme();return;}
+  if(e.target.closest('[data-all]')){U.y1=null;save();renderInforme();}
+});
+$('#filtros').addEventListener('change',e=>{
+  const k=e.target.dataset.k;if(!k)return;
+  const v=e.target.value;
+  if(k==='tipo'){U.tipo=v;U.ent='*';U.y1=null;}
+  else if(k==='ent'){U.ent=v;U.y1=null;}
+  else U[k]=+v;
+  save();renderInforme();
+});
+
+/* ---------- pases entregados (manual) ---------- */
+const mkey=y=>(U.vista==='gen'?'*GEN':U.ent)+'|'+y;
+function renderManual(){
+  const c=$('#manual');if(!DB.recs.length||!bounds())return;
+  const r=range();let h='<h3 style="margin-top:0">Pases entregados (carga manual)</h3><p class="mut">Anotá a mano cuántos se entregaron. Aparece en el informe.</p>';
+  for(let y=r.y1;y<=r.y2;y++){
+    const m=DB.manual[mkey(y)]||{};
+    h+=`<div class="card" style="margin:8px 0"><b>${y}</b><div class="row"><div><label>Cantidad</label><input type="number" inputmode="numeric" min="0" data-y="${y}" data-f="n" value="${esc(m.n==null?'':m.n)}"></div><div><label>Hasta</label><select data-y="${y}" data-f="h">${opts([[12,'Todo el año'],...MESES.map((x,i)=>[i,x])],m.h==null?12:m.h)}</select></div></div><label>Nota</label><input type="text" data-y="${y}" data-f="t" value="${esc(m.t||'')}"></div>`;
+  }
+  c.innerHTML=h;
+}
+$('#manual').addEventListener('change',e=>{
+  const y=e.target.dataset.y,f=e.target.dataset.f;if(!y)return;
+  const k=mkey(y);const m=DB.manual[k]||(DB.manual[k]={});
+  m[f]=f==='h'?+e.target.value:e.target.value;
+  save();renderReporte();
+});
+$('#nota').addEventListener('input',e=>{DB.nota=e.target.value;save();renderReporte();});
+
+/* ---------- cálculo y reporte ---------- */
+function calc(){
+  const r=range();
+  const per={};const tt={};
+  const add=(ym,t,n)=>{if(ym<r.a||ym>r.b)return;(per[ym]||(per[ym]={}))[t]=(per[ym][t]||0)+n;tt[t]=(tt[t]||0)+n;};
+  const porEnt={};
+  if(U.vista==='gen')for(const x of genList())add(x[0],x[1],x[2]);
+  else for(const x of selRecs()){add(x[0],x[1],1);if(x[0]>=r.a&&x[0]<=r.b){const g=NG[x[2]];porEnt[g]=(porEnt[g]||0)+1;}}
+  const order=Object.keys(tt).sort((a,b)=>tt[b]-tt[a]).map(Number);
+  const shown=order.slice(0,4),rest=order.slice(4);
+  const rows=[];
+  for(let ym=r.a;ym<=r.b;ym++){
+    const o=per[ym]||{};let tot=0,otros=0;
+    for(const t in o){tot+=o[t];if(rest.includes(+t))otros+=o[t];}
+    rows.push({ym,y:ym2y(ym),m:ym2m(ym),by:o,tot,otros});
+  }
+  const years=[];
+  for(let y=r.y1;y<=r.y2;y++)years.push({y,tot:rows.filter(x=>x.y===y).reduce((s,x)=>s+x.tot,0)});
+  const total=rows.reduce((s,x)=>s+x.tot,0);
+  return {r,rows,shown,rest,years,total,porEnt};
+}
+function reporteHTML(){
+  if(!DB.recs.length||!bounds())return '<p class="mut">Sin datos para mostrar.</p>';
+  const d=calc(),r=d.r,tn=i=>DB.tipos[i]||'?';
+  const hasO=d.rest.length>0;
+  let h=`<h2>Informe de trámites · ${esc(entLabel())}</h2>`;
+  h+=`<p>Período: <b>${MESES[r.m1]} ${r.y1}</b> a <b>${MESES[r.m2]} ${r.y2}</b>${U.vista==='inst'&&U.tipo!=='*'&&U.ent==='*'?'':''}</p>`;
+  h+=`<p><b>Total de trámites en el período: ${fmt(d.total)}</b></p>`;
+  h+='<h3>Mes a mes</h3><div class="scroll"><table class="rep"><tr><th>Mes</th>'+d.shown.map(t=>`<th>${esc(tn(t))}</th>`).join('')+(hasO?'<th>Otros</th>':'')+'<th>Total</th></tr>';
+  d.rows.forEach((x,i)=>{
+    h+=`<tr><td>${MESES[x.m]} ${x.y}</td>`+d.shown.map(t=>`<td>${x.by[t]||0}</td>`).join('')+(hasO?`<td>${x.otros}</td>`:'')+`<td>${x.tot}</td></tr>`;
+    const last=(i===d.rows.length-1)||d.rows[i+1].y!==x.y;
+    if(last&&d.years.length>1){
+      const ys=d.rows.filter(z=>z.y===x.y);
+      h+=`<tr class="sub"><td>Total ${x.y}</td>`+d.shown.map(t=>`<td>${ys.reduce((s,z)=>s+(z.by[t]||0),0)}</td>`).join('')+(hasO?`<td>${ys.reduce((s,z)=>s+z.otros,0)}</td>`:'')+`<td>${ys.reduce((s,z)=>s+z.tot,0)}</td></tr>`;
+    }
+  });
+  h+=`<tr class="tot"><td>TOTAL</td>`+d.shown.map(t=>`<td>${d.rows.reduce((s,z)=>s+(z.by[t]||0),0)}</td>`).join('')+(hasO?`<td>${d.rows.reduce((s,z)=>s+z.otros,0)}</td>`:'')+`<td>${d.total}</td></tr></table></div>`;
+  h+='<h3>Resumen por año</h3><div class="scroll"><table class="rep"><tr><th>Año</th><th>Trámites</th><th>Pases entregados (anotado a mano)</th></tr>';
+  for(const y of d.years){
+    const m=DB.manual[mkey(y.y)]||{};
+    let p='—';
+    if(m.n!==undefined&&m.n!==''){p=esc(m.n)+(m.h!=null&&m.h<12?` (hasta ${MESES[m.h]})`:'')+(m.t?` · ${esc(m.t)}`:'');}
+    else if(m.t)p=esc(m.t);
+    h+=`<tr><td>${y.y}</td><td>${y.tot}</td><td style="text-align:left">${p}</td></tr>`;
+  }
+  h+='</table></div>';
+  if(U.vista==='inst'&&U.ent==='*'){
+    const L=Object.entries(d.porEnt).sort((a,b)=>b[1]-a[1]);
+    if(L.length){
+      h+='<h3>Por municipio / institución</h3><div class="scroll"><table class="rep"><tr><th>Nombre</th><th>Tipo</th><th>Trámites</th></tr>';
+      L.slice(0,80).forEach(([g,n])=>{h+=`<tr><td>${esc(g)}</td><td style="text-align:left">${esc(GR[g].t)}</td><td>${n}</td></tr>`;});
+      h+='</table></div>';
+      if(L.length>80)h+=`<p class="mut">…y ${L.length-80} más con menos trámites.</p>`;
+    }
+  }
+  if(DB.nota&&DB.nota.trim())h+=`<h3>Observaciones</h3><p>${esc(DB.nota).replace(/\n/g,'<br>')}</p>`;
+  h+=`<p class="mut" style="margin-top:14px">Se cuenta por fecha de trámite. ${U.vista==='inst'?'Solo incluye trámites con municipio o institución cargados; se excluyen los trámites personales.':'Incluye todos los trámites del archivo.'} Fuente: ${esc(DB.meta?DB.meta.archivo:'')}. Generado el ${new Date().toLocaleDateString('es-AR')}.</p>`;
+  return h;
+}
+function renderReporte(){$('#reporte').innerHTML=reporteHTML();}
+function renderInforme(){buildGroups();ensureUI();renderFiltros();renderManual();renderReporte();$('#nota').value=DB.nota||'';}
+
+$('#bPdf').onclick=()=>window.print();
+$('#bWord').onclick=()=>{
+  const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #777;padding:4px 6px;text-align:right}th:first-child,td:first-child{text-align:left}th{background:#e5e5e5}tr.sub td,tr.tot td{font-weight:bold;background:#f0f0f0}h2{font-size:15pt}h3{font-size:12pt}.mut{color:#555;font-size:9pt}</style></head><body>'+reporteHTML()+'</body></html>';
+  const blob=new Blob(['\ufeff',html],{type:'application/msword'});
+  const nm=('Informe '+entLabel()+' '+MESES[range().m1]+' '+range().y1+' a '+MESES[range().m2]+' '+range().y2).replace(/[^A-Za-z0-9 ._-]/g,'').replace(/\s+/g,' ').trim()+'.doc';
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nm;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);
+  toast('Word descargado');
+};
+
+/* ---------- Estadísticas ---------- */
+function bars(list){
+  const mx=Math.max(1,...list.map(x=>x[1]));
+  return list.map(([n,v])=>`<div class="bar"><span class="n">${esc(n)}</span><span class="b"><i style="width:${(v/mx*100).toFixed(1)}%"></i></span><span class="v">${fmt(v)}</span></div>`).join('')||'<p class="mut">Sin datos.</p>';
+}
+function renderEst(){
+  const c=$('#t-est');
+  if(!DB.recs.length){c.innerHTML='<div class="card"><p class="mut">Cargá el Excel en la pestaña Cargar.</p></div>';return;}
+  const yAll=new Set();DB.recs.forEach(r=>yAll.add(ym2y(r[0])));
+  const ys=[...yAll].sort();
+  const sy=U.estY||'*';
+  const R=DB.recs.filter(r=>{const o=GR[NG[r[2]]];return o&&!o.x&&(sy==='*'||ym2y(r[0])===+sy);});
+  const pe={};R.forEach(r=>{const g=NG[r[2]];pe[g]=(pe[g]||0)+1;});
+  const top=Object.entries(pe).sort((a,b)=>b[1]-a[1]).slice(0,15);
+  const porAnio={};DB.recs.forEach(r=>{const o=GR[NG[r[2]]];if(o&&!o.x){const y=ym2y(r[0]);porAnio[y]=(porAnio[y]||0)+1;}});
+  const genA={};for(const x of genList()){const y=ym2y(x[0]);genA[y]=(genA[y]||0)+x[2];}
+  const now=new Date(),cur=now.getFullYear()*12+now.getMonth();
+  const venc=[];for(let k=0;k<12;k++){const ym=cur+k;venc.push([MESES[ym2m(ym)]+' '+ym2y(ym),DB.venc[ym]||0]);}
+  let vencidos=0;for(const k in DB.venc)if(+k<cur)vencidos+=DB.venc[k];
+  const porMes=Array(12).fill(0);R.forEach(r=>porMes[ym2m(r[0])]++);
+  c.innerHTML=`
+  <div class="card"><label style="margin-top:0">Año</label><select id="estY">${opts([['*','Todos los años'],...ys.map(y=>[y,y])],sy)}</select></div>
+  <div class="card"><h2>Más trámites por municipio / institución</h2>${bars(top)}</div>
+  <div class="card"><h2>Trámites por mes del año (municipios e instituciones)</h2>${bars(porMes.map((v,i)=>[MESES[i],v]))}</div>
+  <div class="card"><h2>Trámites por año</h2><h3>Con municipio o institución</h3>${bars(Object.entries(porAnio).sort())}<h3>Todos los trámites del archivo</h3>${bars(Object.entries(genA).sort().filter(x=>+x[0]>=2019))}</div>
+  <div class="card"><h2>Certificados que vencen</h2><p class="mut">Personas cuyo último vencimiento de CUD cae en cada mes (un solo conteo por DNI).</p>${bars(venc)}<p class="mut">Ya vencidos según su último registro: <b>${fmt(vencidos)}</b></p></div>`;
+}
+$('#t-est').addEventListener('change',e=>{if(e.target.id==='estY'){U.estY=e.target.value;save();renderEst();}});
+
+/* ---------- Nombres ---------- */
+let nomFiltro='inc',nomQ='';
+function renderNom(){
+  const c=$('#t-nom');
+  if(!DB.recs.length){c.innerHTML='<div class="card"><p class="mut">Cargá el Excel en la pestaña Cargar.</p></div>';return;}
+  buildGroups();
+  const q=norm(nomQ);
+  let L=Object.values(GR).filter(o=>o.count>0||o.vars.length);
+  L=L.filter(o=>nomFiltro==='all'||(nomFiltro==='inc'?!o.x:o.x));
+  if(q)L=L.filter(o=>norm(o.name).includes(q)||o.vars.some(v=>v.n.includes(q)));
+  L.sort((a,b)=>b.count-a.count);
+  const nInc=Object.values(GR).filter(o=>!o.x).length,nExc=Object.values(GR).filter(o=>o.x).length;
+  let h=`<div class="card"><h2>Nombres agrupados</h2><p class="mut">La app unió automáticamente los nombres parecidos (por ejemplo "MUN AGUILARES" y "AGUILARES") y separó los pedidos personales. Tocá un nombre para corregirlo, cambiarle el tipo o excluirlo.</p>
+  <div class="seg"><button data-nf="inc" class="${nomFiltro==='inc'?'on':''}">Incluidos (${nInc})</button><button data-nf="exc" class="${nomFiltro==='exc'?'on':''}">Excluidos (${nExc})</button><button data-nf="all" class="${nomFiltro==='all'?'on':''}">Todos</button></div>
+  <input type="text" id="nomQ" placeholder="Buscar…" value="${esc(nomQ)}" style="margin-top:10px"></div><div class="card">`;
+  h+=L.slice(0,150).map(o=>`<div class="item" data-g="${esc(o.name)}"><div><b>${esc(o.name)}</b><div class="mut">${o.vars.length} ${o.vars.length===1?'variante':'variantes'}</div></div><div style="text-align:right"><span class="pill${o.x?' x':''}">${o.x?'Excluido':esc(o.t)}</span><div class="mut">${fmt(o.count)}</div></div></div>`).join('')||'<p class="mut">Nada para mostrar.</p>';
+  if(L.length>150)h+=`<p class="mut">Mostrando 150 de ${L.length}. Usá el buscador.</p>`;
+  c.innerHTML=h+'</div>';
+}
+$('#t-nom').addEventListener('click',e=>{
+  const f=e.target.closest('[data-nf]');if(f){nomFiltro=f.dataset.nf;renderNom();return;}
+  const it=e.target.closest('[data-g]');if(it)openGrupo(it.dataset.g);
+});
+$('#t-nom').addEventListener('input',e=>{
+  if(e.target.id==='nomQ'){nomQ=e.target.value;const pos=e.target.selectionStart;renderNom();const i=$('#nomQ');i.focus();i.setSelectionRange(pos,pos);}
+});
+function openGrupo(g){
+  const o=GR[g];if(!o)return;
+  const box=$('#ovbox');
+  box.innerHTML=`<h2>${esc(o.name)}</h2>
+  <label>Nombre del grupo (si ponés uno que ya existe, se unen)</label><input type="text" id="gN" value="${esc(o.name)}">
+  <label>Tipo</label><select id="gT">${opts(TIPOS_G.map(t=>[t,t]),o.t)}</select>
+  <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="gX" ${o.x?'checked':''} style="width:auto"> Excluir de los informes (trámite personal)</label>
+  <h3>Variantes en el Excel</h3>${o.vars.map(v=>`<div class="item"><div>${esc(v.raw)}<div class="mut">${fmt(v.c)} trámites</div></div><button class="btn sec sm" data-mv="${v.i}">Mover</button></div>`).join('')}
+  <div class="actions" style="margin-top:14px"><button class="btn" id="gS">Guardar</button><button class="btn sec" id="gR">Restablecer</button><button class="btn sec" id="gC">Cerrar</button></div>`;
+  $('#ov').classList.add('on');
+  $('#gC').onclick=()=>$('#ov').classList.remove('on');
+  $('#gR').onclick=()=>{o.vars.forEach(v=>delete DB.ov[v.n]);delete DB.gcfg[g];save();$('#ov').classList.remove('on');renderNom();renderInforme();};
+  $('#gS').onclick=()=>{
+    const nn=($('#gN').value||'').trim().toUpperCase()||g;
+    const cfg={t:$('#gT').value,x:$('#gX').checked};
+    if(nn!==g){o.vars.forEach(v=>{DB.ov[v.n]=Object.assign({},DB.ov[v.n],{g:nn});});delete DB.gcfg[g];}
+    DB.gcfg[nn]=cfg;
+    save();$('#ov').classList.remove('on');renderNom();renderInforme();toast('Guardado');
+  };
+  $$('[data-mv]',box).forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.mv,raw=DB.names[i];
+    const nn=prompt('Mover «'+raw+'» a otro grupo.\nEscribí el nombre del grupo (existente o nuevo):');
+    if(!nn||!nn.trim())return;
+    DB.ov[norm(raw)]=Object.assign({},DB.ov[norm(raw)],{g:nn.trim().toUpperCase()});
+    save();$('#ov').classList.remove('on');renderNom();renderInforme();
+  });
+}
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')$('#ov').classList.remove('on');});
+
+/* ---------- Cargar Excel ---------- */
+function toYm(v){
+  let y=null,m=null;
+  if(typeof v==='number'){
+    if(!isFinite(v)||v<1||v>2958465)return null;
+    const d=new Date(Math.round((v-25569)*86400000));y=d.getUTCFullYear();m=d.getUTCMonth();
+  }else if(v instanceof Date){y=v.getFullYear();m=v.getMonth();}
+  else if(typeof v==='string'){
+    const k=v.trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
+    if(!k)return null;y=+k[3];if(y<100)y+=2000;m=+k[2]-1;
+  }else return null;
+  if(y<MIN_Y||y>THIS_Y||m<0||m>11)return null;
+  return y*12+m;
+}
+function vencYm(v){
+  let y=null,m=null;
+  if(typeof v==='number'){if(!isFinite(v)||v<1||v>2958465)return null;const d=new Date(Math.round((v-25569)*86400000));y=d.getUTCFullYear();m=d.getUTCMonth();}
+  else if(v instanceof Date){y=v.getFullYear();m=v.getMonth();}
+  else if(typeof v==='string'){const k=v.trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);if(!k)return null;y=+k[3];if(y<100)y+=2000;m=+k[2]-1;}
+  else return null;
+  if(y<MIN_Y||y>THIS_Y+15)return null;
+  return y*12+m;
+}
+function findHeader(rows){
+  for(let i=0;i<Math.min(rows.length,60);i++){
+    const c=(rows[i]||[]).map(norm);
+    const iF=c.findIndex(x=>/^FECHA/.test(x)&&/TRAM/.test(x));
+    const iI=c.findIndex(x=>/INSTITUC/.test(x));
+    if(iF>=0&&iI>=0)return {i,iD:c.findIndex(x=>x==='DNI'),iF,iV:c.findIndex(x=>/VENC/.test(x)),iT:c.findIndex(x=>/^TIPO/.test(x)),iI};
+  }
+  return null;
+}
+const tick=()=>new Promise(r=>setTimeout(r,60));
+async function cargar(file){
+  const st=$('#estado');
+  st.textContent='Leyendo el archivo… puede tardar uno o dos minutos. No cierres la app.';
+  await tick();
+  let wb;
+  try{wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:false,cellFormula:false,cellHTML:false,cellStyles:false,cellNF:false});}
+  catch(e){st.innerHTML='<span class="warn">No pude abrir el archivo: '+esc(e.message||e)+'</span>';return;}
+  let best=null;
+  for(const sn of wb.SheetNames){
+    const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null,blankrows:false});
+    const h=findHeader(rows);
+    if(h&&(!best||rows.length>best.rows.length))best={sn,rows,h};
+    await tick();
+  }
+  wb=null;
+  if(!best){st.innerHTML='<span class="warn">No encontré las columnas FECHA DE TRAMITE e INSTITUCIONES. Revisá que sea el archivo DESGLOSE.</span>';return;}
+  st.textContent='Procesando '+fmt(best.rows.length)+' filas…';await tick();
+  const {h,rows}=best;
+  const tipos=[],tIdx=new Map(),names=[],nIdx=new Map(),recs=[],gen={},dniV=new Map();
+  let filas=0,conInst=0,instSinFecha=0,fechasMalas=0,sinInstConFecha=0;
+  const ti=s=>{let k=tIdx.get(s);if(k===undefined){k=tipos.length;tipos.push(s);tIdx.set(s,k);}return k;};
+  for(let i=h.i+1;i<rows.length;i++){
+    const r=rows[i];if(!r)continue;
+    const dni=h.iD>=0?r[h.iD]:null,f=r[h.iF],iv=r[h.iI];
+    const inst=iv==null?'':String(iv).replace(/\s+/g,' ').trim();
+    if(dni==null&&f==null&&!inst)continue;
+    filas++;
+    const ym=toYm(f);
+    if(f!=null&&f!==''&&ym==null)fechasMalas++;
+    const t=ti(tipoNorm(h.iT>=0?r[h.iT]:null));
+    if(ym!=null){const o=gen[ym]||(gen[ym]={});o[t]=(o[t]||0)+1;}
+    if(inst){
+      conInst++;
+      if(ym==null){instSinFecha++;}
+      else{let n=nIdx.get(inst);if(n===undefined){n=names.length;names.push(inst);nIdx.set(inst,n);}recs.push([ym,t,n]);}
+    }else if(ym!=null)sinInstConFecha++;
+    if(dni!=null&&h.iV>=0){
+      const k=String(dni).replace(/\D/g,'');const vy=vencYm(r[h.iV]);
+      if(k){const p=dniV.get(k);if(vy!=null&&(p==null||vy>p))dniV.set(k,vy);else if(p===undefined)dniV.set(k,null);}
+    }
+  }
+  const venc={};let personas=dniV.size;
+  dniV.forEach(v=>{if(v!=null)venc[v]=(venc[v]||0)+1;});
+  DB.names=names;DB.tipos=tipos;DB.recs=recs;DB.gen=gen;DB.venc=venc;
+  DB.meta={archivo:file.name.replace(/^[0-9a-f]{8}-/,''),fecha:new Date().toISOString(),hoja:best.sn,filas,conInst,instSinFecha,fechasMalas,sinInstConFecha,personas};
+  U.y1=null;U.ent='*';
+  save();buildGroups();
+  st.innerHTML='<b>Listo.</b> Datos guardados en el teléfono.';
+  renderTodo();show('inf');
+  toast('Excel cargado: '+fmt(recs.length)+' trámites con institución');
+}
+function renderCargar(){
+  const m=DB.meta,c=$('#resumen');
+  if(!m){c.innerHTML='<p class="mut">Todavía no cargaste ningún archivo.</p>';return;}
+  const kv=(k,v)=>`<div class="kv"><span>${k}</span><b>${v}</b></div>`;
+  c.innerHTML=`<h3 style="margin-top:0">Último archivo cargado</h3>`+kv('Archivo',esc(m.archivo))+kv('Cargado el',new Date(m.fecha).toLocaleString('es-AR'))+kv('Hoja',esc(m.hoja))+kv('Registros leídos',fmt(m.filas))+kv('Con municipio o institución',fmt(m.conInst))+kv('Sin institución (personales)',fmt(m.filas-m.conInst))+kv('Con institución pero sin fecha válida (no se cuentan)',fmt(m.instSinFecha))+kv('Fechas inválidas descartadas (ej. 1900, 2028)',fmt(m.fechasMalas))+kv('Personas (DNI distintos)',fmt(m.personas));
+}
+$('#bFile').onclick=()=>$('#file').click();
+$('#file').addEventListener('change',e=>{const f=e.target.files[0];if(f)cargar(f);e.target.value='';});
+$('#bBorrar').onclick=()=>{
+  if(!confirm('¿Borrar los datos, nombres corregidos y pases anotados de este teléfono?'))return;
+  DB=blank();for(const k in U)delete U[k];
+  try{localStorage.removeItem(KEY);}catch(e){}
+  location.reload();
+};
+
+/* ---------- navegación ---------- */
+function show(t){
+  $$('.screen').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));
+  $$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  if(t==='est')renderEst();
+  if(t==='nom')renderNom();
+  if(t==='car')renderCargar();
+  window.scrollTo(0,0);
+}
+$$('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+function renderTodo(){renderInforme();renderCargar();}
+renderTodo();
+if(!DB.recs.length)show('car');
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+window.__t={norm,auto,tipoNorm};
+})();
+</script>
+</body>
+</html>
